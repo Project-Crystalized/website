@@ -1,7 +1,10 @@
 {{/* Renders a .md file as an HTML page. */}}
-{{/* Used with: handle /announcements/*.md { rewrite * /templates/announcement.html } */}}
-{{$file := (include .OriginalReq.URL.Path .)}}
-{{$body := (markdown $file)}}
+{{/* Used with: handle /announcements/posts/*.md { rewrite * /templates/announcement.html } */}}
+{{/* readFile, not include: posts are data and must never be executed as templates. */}}
+{{$path := .OriginalReq.URL.Path}}
+{{$isPost := and (hasPrefix "/announcements/posts/" $path) (hasSuffix ".md" $path) (not (contains ".." $path))}}
+{{if not (and $isPost (fileExists $path))}}{{httpError 404}}{{end}}
+{{$body := markdown (readFile $path)}}
 
 <!DOCTYPE html>
 <html lang="en">
